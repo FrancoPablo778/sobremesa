@@ -1,0 +1,26 @@
+# Render lee este archivo en New > Blueprint y crea el servicio ya configurado.
+services:
+  - type: web
+    name: sobremesa
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    # El plan gratis no tiene paso previo al despliegue, así que las migraciones corren al
+    # arrancar. Si ya están aplicadas, no hacen nada.
+    startCommand: >-
+      .venv/bin/flask db upgrade &&
+      .venv/bin/flask seed-demo &&
+      .venv/bin/gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --access-logfile -
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render la pide al crear el servicio; nunca se escribe aquí.
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "1"
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.13.5

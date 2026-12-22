@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, errors, table_top, people %}
+{% block title %}{{ 'Cambiar reservación' if editing else 'Reservar mesa' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Cambiar reservación' if editing else 'Reservar mesa' }}</h1>
+<form class="search" method="get" novalidate>
+  {{ input(search.fecha, min=first_day.isoformat(), max=last_day.isoformat()) }}
+  {{ input(search.hora) }}
+  {{ input(search.personas, type='number', min=1, max=12, inputmode='numeric') }}
+  <button class="button">Ver mesas</button>
+</form>
+{% if valid %}
+<p class="summary">Mesas para {{ people(search.personas.data) }} el {{ search.fecha.data | long_date }} a las {{ search.hora.data }}. La mesa es tuya por {{ stay }} minutos.</p>
+{% if options | selectattr('free') | list %}
+<form method="post" action="{{ url_for(request.endpoint, fecha=search.fecha.data, hora=search.hora.data, personas=search.personas.data, **request.view_args) }}" novalidate>
+  {{ form.hidden_tag() }}
+  {{ errors(form.mesa) }}
+  {% for area, group in options | groupby('table.area') %}
+  <fieldset class="area"><legend>{{ area }}</legend>
+    <div class="plan">
+    {% for option in group %}
+      {% set table = option.table %}
+      <label class="seat-choice">
+        <input type="radio" name="mesa" value="{{ table.id }}" {% if not option.free %}disabled{% elif form.mesa.data == table.id %}checked{% endif %}>
+        {{ table_top(table.seats) }}
+        <strong>{{ table.name }}</strong>
+        <span>{{ (table.seats ~ (' lugar' if table.seats == 1 else ' lugares')) if option.free else 'Ocupada' }}</span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="pair">
+    {{ input(form.guest_name, maxlength=80) }}
+    {{ input(form.note, maxlength=200, hint='Por ejemplo: silla para bebé, cumpleaños o alergias.') }}
+  </div>
+  <div class="actions">
+    <button class="button primary">{{ 'Guardar cambios' if editing else 'Reservar mesa' }}</button>
+    <a class="button" href="{{ url_for('reservations.index') }}">Volver</a>
+  </div>
+</form>
+{% else %}
+<div class="empty"><h2>No hay mesas libres para ese momento</h2><p>Prueba media hora antes o después, otro día o un grupo más pequeño.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

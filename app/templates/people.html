@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Personas{% endblock %}
+{% block content %}
+<h1>Personas</h1>
+{% if user.is_demo %}<p class="summary">En la demostración esta sección es de solo lectura. Un administrador real puede cambiar el rol o la contraseña de cada cuenta y desactivarla.</p>{% endif %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Acceso</th>{% if not user.is_demo %}<th scope="col"><span class="visually-hidden">Acción</span></th>{% endif %}</tr></thead>
+  <tbody>{% for person in people %}<tr><th scope="row">{{ person.name }}</th><td>{{ person.email }}</td><td>{{ person.role_label }}</td>
+    <td>{% if person.is_demo %}Demostración{% elif person.active %}Activo{% else %}Desactivado{% endif %}</td>
+    {% if not user.is_demo %}<td>{% if not person.is_demo %}<a href="{{ url_for('people.edit', person_id=person.id) }}">Editar<span class="visually-hidden"> a {{ person.name }}</span></a>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

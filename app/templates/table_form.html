@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}{{ 'Editar mesa' if table else 'Nueva mesa' }}{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>{{ 'Editar ' ~ table.name if table else 'Nueva mesa' }}</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ input(form.name, maxlength=40, hint='Como la conoce tu equipo, por ejemplo Mesa 6.') }}
+  {{ input(form.area, maxlength=40, list='zonas', hint='Elige una o escribe una nueva.') }}
+  <datalist id="zonas">{% for name in areas %}<option value="{{ name }}">{% endfor %}</datalist>
+  {{ input(form.seats, type='number', min=1, max=12, inputmode='numeric') }}
+  <div class="actions"><button class="button primary">{{ 'Guardar cambios' if table else 'Crear mesa' }}</button><a class="button" href="{{ url_for('tables.index') }}">Volver</a></div>
+</form>
+</div>
+{% endblock %}

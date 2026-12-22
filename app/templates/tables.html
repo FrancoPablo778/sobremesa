@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button, table_top %}
+{% block title %}Mesas{% endblock %}
+{% block content %}
+<div class="heading"><h1>Mesas</h1><a class="button primary" href="{{ url_for('tables.create') }}">Nueva mesa</a></div>
+{% for area, group in tables | selectattr('active') | groupby('area') %}
+<h2>{{ area }}</h2>
+<ul class="plan">
+  {% for table in group %}
+  <li class="seat-choice">{{ table_top(table.seats) }}<strong>{{ table.name }}</strong><span>{{ table.seats }} {{ 'lugar' if table.seats == 1 else 'lugares' }}</span>
+    <div class="actions"><a class="button small" href="{{ url_for('tables.edit', table_id=table.id) }}">Editar</a>{{ post_button(url_for('tables.remove', table_id=table.id), 'Quitar', 'small danger') }}</div></li>
+  {% endfor %}
+</ul>
+{% else %}<div class="empty"><h2>Todavía no hay mesas</h2><p><a href="{{ url_for('tables.create') }}">Crea la primera</a> para que se pueda reservar.</p></div>
+{% endfor %}
+{% set removed = tables | rejectattr('active') | list %}
+{% if removed %}
+<h2>Mesas quitadas</h2>
+<ul class="removed">{% for table in removed %}<li><span>{{ table.name }}, {{ table.area }}</span>{{ post_button(url_for('tables.restore', table_id=table.id), 'Recuperar', 'small') }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

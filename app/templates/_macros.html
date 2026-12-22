@@ -1,0 +1,35 @@
+{% macro post_button(url, label, style='') %}
+<form method="post" action="{{ url }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="button {{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro errors(field) %}
+{% if field.errors %}<p class="field-error" id="{{ field.id }}-error">{{ field.errors[0] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro input(field, hint='') %}
+<div class="field">
+  {{ field.label }}
+  {% set described = (field.id ~ '-error') if field.errors else ((field.id ~ '-hint') if hint else none) %}
+  {% if described %}
+  {{ field(**dict({'aria-describedby': described, 'aria-invalid': 'true' if field.errors else 'false'}, **kwargs)) }}
+  {% else %}
+  {{ field(**kwargs) }}
+  {% endif %}
+  {% if hint %}<p class="hint" id="{{ field.id }}-hint">{{ hint }}</p>{% endif %}
+  {{ errors(field) }}
+</div>
+{% endmacro %}
+
+{# Mesa vista desde arriba, con una silla por lugar. #}
+{% macro table_top(seats) %}
+{% set r = 20 + seats * 1.2 %}
+<svg class="table-top" viewBox="0 0 100 100" aria-hidden="true">
+  {% for i in range(seats) %}<rect class="chair" x="43" y="{{ 50 - r - 13 }}" width="14" height="11" rx="4" transform="rotate({{ (i * 360 / seats) | round(2) }} 50 50)"/>{% endfor %}
+  <circle class="top" cx="50" cy="50" r="{{ r }}"/>
+</svg>
+{% endmacro %}
+
+{% macro people(count) %}{{ count }} {{ 'persona' if count == 1 else 'personas' }}{% endmacro %}

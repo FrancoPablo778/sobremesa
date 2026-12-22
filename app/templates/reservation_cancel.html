@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import people %}
+{% block title %}Cancelar reservación{% endblock %}
+{% block content %}
+{% set start = row.starts_at | local %}
+<div class="narrow">
+<h1>¿Cancelar esta reservación?</h1>
+<p>{{ row.table.name }} el {{ start | long_date }} a las {{ start.strftime('%H:%M') }}, {{ people(row.party_size) }}, a nombre de {{ row.guest_name }}. La mesa quedará libre para alguien más.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="actions"><button class="button danger-solid">Cancelar reservación</button><a class="button" href="{{ url_for('reservations.index') }}">Conservarla</a></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table_top, people %}
+{% block title %}Mis reservaciones{% endblock %}
+{% block content %}
+<div class="heading"><h1>Mis reservaciones</h1><a class="button primary" href="{{ url_for('reservations.book') }}">Reservar mesa</a></div>
+{% if upcoming %}
+<ul class="tickets">
+  {% for row in upcoming %}
+  {% set start = row.starts_at | local %}
+  <li>
+    {{ table_top(row.table.seats) }}
+    <div>
+      <h2>{{ (start | long_date)[0] | upper }}{{ (start | long_date)[1:] }}, {{ start.strftime('%H:%M') }}</h2>
+      <p>{{ row.table.name }}, {{ row.table.area }}. {{ people(row.party_size) }}, a nombre de {{ row.guest_name }}.</p>
+      {% if row.note %}<p class="hint">{{ row.note }}</p>{% endif %}
+      <div class="actions">
+        <a class="button small" href="{{ url_for('reservations.edit', reservation_id=row.id) }}">Cambiar</a>
+        <a class="button small danger" href="{{ url_for('reservations.cancel', reservation_id=row.id) }}">Cancelar</a>
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><h2>No tienes reservaciones próximas</h2><p><a href="{{ url_for('reservations.book') }}">Elige una mesa</a> y aparta tu lugar.</p></div>
+{% endif %}
+{% if past %}
+<h2>Anteriores</h2>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Fecha</th><th scope="col">Mesa</th><th scope="col">Personas</th><th scope="col">Estado</th></tr></thead>
+  <tbody>{% for row in past %}<tr><td>{{ (row.starts_at | local).strftime('%d/%m/%Y %H:%M') }}</td><td>{{ row.table.name }}</td><td>{{ row.party_size }}</td><td>{{ row.status_label if row.status != 'booked' else 'Terminada' }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button, people %}
+{% block title %}Agenda{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{{ (day | long_date)[0] | upper }}{{ (day | long_date)[1:] }}</h1>
+  <a class="button primary" href="{{ url_for('reservations.book', fecha=day, hora='10:00', personas=2) if day > today else url_for('reservations.book') }}">Reservar mesa</a>
+</div>
+<div class="day-nav">
+  <a class="button small" href="{{ url_for('reservations.agenda', dia=previous) }}">Día anterior</a>
+  {% if day != today %}<a class="button small" href="{{ url_for('reservations.agenda') }}">Hoy</a>{% endif %}
+  <a class="button small" href="{{ url_for('reservations.agenda', dia=following) }}">Día siguiente</a>
+  <span>{{ live | length }} {{ 'reservación' if live | length == 1 else 'reservaciones' }}, {{ people(guests) }}</span>
+</div>
+{% if live %}
+<div class="timeline" aria-hidden="true">
+  <div class="line hours"><span></span>{% for hour in hours %}<span class="s{{ loop.index0 * 2 }}">{{ hour.strftime('%H:%M') }}</span>{% endfor %}</div>
+  {% for table in tables %}
+  <div class="line"><span class="table-name">{{ table.name }}</span>
+    {% for row in live if row.table_id == table.id %}<span class="block s{{ column(row.starts_at) }} {{ row.status }}">{{ row.guest_name }}, {{ row.party_size }}</span>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if rows %}
+<table class="day">
+  <thead><tr><th scope="col">Hora</th><th scope="col">A nombre de</th><th scope="col">Mesa</th><th scope="col">Personas</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr class="{{ row.status }}">
+    <td class="hour">{{ (row.starts_at | local).strftime('%H:%M') }}</td>
+    <th scope="row">{{ row.guest_name }}{% if row.note %}<small>{{ row.note }}</small>{% endif %}</th>
+    <td>{{ row.table.name }}</td><td><span class="only-mobile">{{ people(row.party_size) }}</span><span class="only-wide">{{ row.party_size }}</span></td>
+    <td>{{ row.status_label }}</td>
+    <td class="row-actions">{% if row.status == 'booked' %}
+      {{ post_button(url_for('reservations.arrived', reservation_id=row.id), 'Ya llegó', 'small') }}
+      {% if row.starts_at > now() %}
+      <a href="{{ url_for('reservations.edit', reservation_id=row.id) }}">Cambiar<span class="visually-hidden"> la de {{ row.guest_name }}</span></a>
+      <a href="{{ url_for('reservations.cancel', reservation_id=row.id) }}">Cancelar<span class="visually-hidden"> la de {{ row.guest_name }}</span></a>
+      {% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><h2>Nadie ha reservado para este día</h2><p>Si alguien llama por teléfono, <a href="{{ url_for('reservations.book') }}">reserva a su nombre</a>.</p></div>
+{% endif %}
+{% endblock %}

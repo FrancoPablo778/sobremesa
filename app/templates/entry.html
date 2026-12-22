@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <title>{% block title %}{% endblock %} | Sobremesa</title>
+  {% include "_head.html" %}
+</head>
+<body class="floor">
+<main class="placemat">
+  <p class="brand"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="40" height="40">Sobremesa</p>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Editar cuenta{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Editar a {{ person.name }}</h1><p>{{ person.email }}</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ input(form.role, hint='El cliente gestiona sus reservaciones. El administrador, las de todos, las mesas y las cuentas.') }}
+  {{ input(form.password, autocomplete='new-password', hint='Déjala vacía para no cambiarla.') }}
+  <label class="check">{{ form.active }} {{ form.active.label.text }}</label>
+  <div class="actions"><button class="button primary">Guardar cambios</button><a class="button" href="{{ url_for('people.index') }}">Volver</a></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, post_button %}
+{% block title %}Mi cuenta{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Mi cuenta</h1>
+<p><strong>{{ user.name }}</strong>, {{ user.email }}. Rol: {{ user.role_label | lower }}.</p>
+{% if not form %}
+<p>En una cuenta real, aquí se cambia la contraseña y se ve en qué dispositivos hay una sesión abierta. Las cuentas de demostración se comparten, así que no lo muestran.</p>
+{% else %}
+<h2>Dónde tienes la sesión abierta</h2>
+<ul class="devices">{% for device in devices %}<li><strong>{{ device.device }}</strong><span>{% if device.id == g.login_session.id %}Este dispositivo{% else %}Desde el {{ (device.created_at | local).strftime('%d/%m/%Y %H:%M') }}{% endif %}</span></li>{% endfor %}</ul>
+{% if devices | length > 1 %}{{ post_button(url_for('auth.close_others'), 'Cerrar las demás') }}{% endif %}
+<h2>Cambiar contraseña</h2>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ input(form.current, autocomplete='current-password') }}
+  {{ input(form.new, autocomplete='new-password', hint='Mínimo 10 caracteres.') }}
+  {{ input(form.repeat, autocomplete='new-password') }}
+  <button class="button primary">Cambiar contraseña</button>
+</form>
+{% endif %}
+</div>
+{% endblock %}

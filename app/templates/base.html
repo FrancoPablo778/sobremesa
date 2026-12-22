@@ -1,0 +1,44 @@
+{% from "_macros.html" import post_button %}
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <title>{% block title %}Reservaciones{% endblock %} | Sobremesa</title>
+  {% include "_head.html" %}
+</head>
+<body>
+<a class="skip" href="#contenido">Ir al contenido</a>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('reservations.index') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="34" height="34">Sobremesa</a>
+  {% if user %}
+  {% set here = request.endpoint or '' %}
+  {% macro link(endpoint, label, active) %}<a href="{{ url_for(endpoint) }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+  <nav aria-label="Principal">
+    {% if user.is_admin %}
+    {{ link('reservations.agenda', 'Agenda', here == 'reservations.agenda') }}
+    {{ link('tables.index', 'Mesas', here.startswith('tables.')) }}
+    {{ link('people.index', 'Personas', here.startswith('people.')) }}
+    {% else %}
+    {{ link('reservations.index', 'Mis reservaciones', here == 'reservations.index') }}
+    {% endif %}
+    {{ link('auth.account', 'Mi cuenta', here == 'auth.account') }}
+  </nav>
+  <div class="session"><span>{{ user.name }}</span>{{ post_button(url_for('auth.logout'), 'Salir', 'small') }}</div>
+  {% endif %}
+</header>
+{% if user and user.is_demo %}
+<div class="demo-bar">
+  <p>Demostración con datos ficticios. Estás viendo lo que ve {{ 'el administrador' if user.is_admin else 'un cliente' }}.</p>
+  {% if user.is_admin %}
+  {{ post_button(url_for('demo.enter', role='customer'), 'Ver como cliente', 'small') }}
+  {{ post_button(url_for('demo.reset'), 'Restablecer datos', 'small') }}
+  {% else %}
+  {{ post_button(url_for('demo.enter', role='admin'), 'Ver como administrador', 'small') }}
+  {% endif %}
+</div>
+{% endif %}
+<main id="contenido">
+  {% include "_messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

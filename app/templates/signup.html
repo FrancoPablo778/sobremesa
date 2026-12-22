@@ -1,0 +1,15 @@
+{% extends "entry.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+<h1>Crea tu cuenta</h1>
+{% include "_messages.html" %}
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ input(form.name, autocomplete='name', maxlength=80, hint='A este nombre quedarán tus reservaciones.') }}
+  {{ input(form.email, type='email', autocomplete='username') }}
+  {{ input(form.password, autocomplete='new-password', hint='Mínimo 10 caracteres. Una frase corta es fácil de recordar.') }}
+  <button class="button primary wide">Crear cuenta</button>
+</form>
+<p class="switch-page">¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}">Entra</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "entry.html" %}
+{% from "_macros.html" import input, post_button %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<h1>Aparta tu mesa favorita</h1>
+{% include "_messages.html" %}
+{% if config.DEMO_MODE %}
+<p>Prueba la demostración con un clic. No necesitas cuenta y los datos son ficticios.</p>
+<div class="demo-entry">
+  {{ post_button(url_for('demo.enter', role='customer'), 'Entrar como cliente', 'primary') }}
+  {{ post_button(url_for('demo.enter', role='admin'), 'Entrar como administrador') }}
+</div>
+<details {% if form.is_submitted() %}open{% endif %}>
+  <summary>Entrar con mi cuenta</summary>
+{% endif %}
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ input(form.email, type='email', autocomplete='username') }}
+  {{ input(form.password, autocomplete='current-password') }}
+  <button class="button primary wide">Entrar</button>
+</form>
+{% if config.DEMO_MODE %}</details>
+{% else %}<p class="switch-page">¿Primera vez? <a href="{{ url_for('auth.signup') }}">Crea tu cuenta</a></p>{% endif %}
+{% endblock %}
