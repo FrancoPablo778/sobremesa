@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_scene.html" import scene as scene_view %}
+{% block title %}Acomodar mesas{% endblock %}
+{% block content %}
+<div class="heading"><h1>Acomodar mesas</h1>
+  <div class="actions"><button class="button primary" form="acomodo">Guardar acomodo</button><a class="button" href="{{ url_for('tables.index') }}">Volver</a></div></div>
+{% if tables %}
+<p>Arrastra cada mesa a su lugar, o escribe sus medidas en metros. Así las ven tus clientes al reservar.</p>
+{{ scene_view(scene, seat_view=False) }}
+<p class="message error" id="encimadas" role="status" hidden></p>
+<form method="post" id="acomodo" class="spots" data-width="{{ floor.WIDTH }}" data-front="{{ floor.FRONT }}" data-back="{{ floor.BACK }}" novalidate>
+  {{ form.hidden_tag() }}
+  {% for table in tables %}
+  <fieldset data-table="{{ table.id }}" data-name="{{ table.name }}" data-seats="{{ table.seats }}">
+    <legend>{{ table.name }}</legend>
+    <label for="x-{{ table.id }}">Desde las ventanas</label>
+    <input id="x-{{ table.id }}" name="x-{{ table.id }}" inputmode="decimal" value="{{ '' if table.x is none else table.x }}"{% if table.name in wrong %} aria-invalid="true"{% endif %}>
+    <label for="y-{{ table.id }}">Desde la entrada</label>
+    <input id="y-{{ table.id }}" name="y-{{ table.id }}" inputmode="text" value="{{ '' if table.y is none else table.y }}"{% if table.name in wrong %} aria-invalid="true"{% endif %}>
+    <label class="turn" title="Un cuarto de vuelta"><input type="checkbox" name="giro-{{ table.id }}" {% if table.turned %}checked{% endif %}> Girada</label>
+    <button type="button" class="button small" hidden></button>
+  </fieldset>
+  {% endfor %}
+</form>
+<p class="hint">La terraza queda antes de la entrada: ahí la segunda medida es negativa. El local mide {{ floor.WIDTH }} por {{ floor.BACK }} metros. Una mesa sin medidas solo aparece en la lista al reservar.</p>
+<script type="module" src="{{ url_for('static', filename='cafeteria/acomodar.js') }}"></script>
+{% else %}
+<div class="empty"><h2>Todavía no hay mesas</h2><p><a href="{{ url_for('tables.create') }}">Crea la primera</a> para acomodarla.</p></div>
+{% endif %}
+{% endblock %}

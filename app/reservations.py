@@ -12,6 +12,7 @@ from app.extensions import db
 from app.forms import BookingForm, EmptyForm, SearchForm
 from app.models import CafeTable, Reservation, Status, User
 from app.sessions import admin_required, login_required
+from app.tables import for_scene
 
 bp = Blueprint("reservations", __name__)
 
@@ -93,7 +94,10 @@ def find_open(reservation_id: int) -> Reservation:
 
 
 def tables_with_state(start: datetime, people: int, ignore: int | None) -> list[dict]:
-    """Todas las mesas donde cabe el grupo, cada una con si está libre a esa hora."""
+    """Todas las mesas, cada una con si cabe el grupo y si está libre a esa hora.
+
+    Las chicas también van porque se dibujan en el local, aunque no se puedan elegir.
+    """
     busy = select(Reservation.table_id).where(
         Reservation.status != Status.CANCELLED,
         Reservation.starts_at < start + schedule.STAY,
@@ -104,10 +108,23 @@ def tables_with_state(start: datetime, people: int, ignore: int | None) -> list[
     taken = set(db.session.scalars(busy))
     tables = db.session.scalars(
         select(CafeTable)
-        .where(CafeTable.active, CafeTable.seats >= people)
+        .where(CafeTable.active)
         .order_by(CafeTable.area, CafeTable.seats, CafeTable.name)
     )
-    return [{"table": table, "free": table.id not in taken} for table in tables]
+    return [
+        {"table": table, "fits": table.seats >= people, "free": table.id not in taken}
+        for table in tables
+    ]
+
+
+def scene_tables(options: list[dict]) -> list[dict]:
+    """Lo que necesita la vista 3D de cada mesa con lugar en el plano. Sin nombres de clientes."""
+    return [
+        for_scene(option["table"])
+        | {"state": "small" if not option["fits"] else "free" if option["free"] else "taken"}
+        for option in options
+        if option["table"].x is not None
+    ]
 
 
 def too_many_upcoming() -> bool:
@@ -218,7 +235,8 @@ def booking_page(row: Reservation | None):
         "booking.html",
         search=search,
         form=form,
-        options=options,
+        options=[option for option in options if option["fits"]],
+        scene=scene_tables(options),
         valid=valid,
         editing=row_id is not None,
         first_day=today,

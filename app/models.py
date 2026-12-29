@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app import floor
 from app.extensions import db
 
 MAX_SEATS = 12
@@ -90,7 +91,14 @@ class LoginThrottle(db.Model):
 
 class CafeTable(db.Model):
     __tablename__ = "cafe_tables"
-    __table_args__ = (CheckConstraint(f"seats BETWEEN 1 AND {MAX_SEATS}", name="seats_valid"),)
+    __table_args__ = (
+        CheckConstraint(f"seats BETWEEN 1 AND {MAX_SEATS}", name="seats_valid"),
+        CheckConstraint(
+            f"(x IS NULL AND y IS NULL) OR (x IS NOT NULL AND y IS NOT NULL "
+            f"AND x BETWEEN 0 AND {floor.WIDTH} AND y BETWEEN {floor.FRONT} AND {floor.BACK})",
+            name="spot_valid",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     name: Mapped[str] = mapped_column(String(40), unique=True)
@@ -98,6 +106,10 @@ class CafeTable(db.Model):
     seats: Mapped[int]
     # Quitar una mesa solo la oculta, para conservar las reservaciones que tuvo.
     active: Mapped[bool] = mapped_column(server_default="true", default=True)
+    # Centro de la mesa en el plano, en metros (ver `floor.py`). Sin lugar, solo sale en la lista.
+    x: Mapped[float | None]
+    y: Mapped[float | None]
+    turned: Mapped[bool] = mapped_column(server_default="false", default=False)
 
 
 class Reservation(db.Model):

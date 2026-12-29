@@ -1,3 +1,5 @@
+import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -143,3 +145,31 @@ def test_schedule_columns():
     assert schedule.column_of(tomorrow(8)) == 0
     assert schedule.column_of(tomorrow(10, 30)) == 5
     assert schedule.column_of(tomorrow(23)) == len(schedule.HALF_HOURS) - 3
+
+
+def test_scene_shows_the_real_state_of_each_table(ana, make_user, make_table, make_reservation):
+    other = make_user("beto")
+    make_table("Mesa 1", x=1.0, y=1.0)
+    make_table("Mesa 2", x=3.0, y=1.0)
+    make_table("Barra 1", seats=1, x=5.0, y=1.0)
+    make_table("Sin lugar")
+    make_reservation(other, 2, guest_name="Beto Secreto")
+    page = ana.get(booking_url()).text
+    tables = json.loads(re.search(r"data-tables='(.*?)'", page)[1])
+    states = {table["name"]: table["state"] for table in tables}
+    assert states == {"Mesa 1": "free", "Mesa 2": "taken", "Barra 1": "small"}
+    assert "Sin lugar" in page  # Sigue en la lista, aunque no esté en el plano.
+    assert "Beto" not in page
+
+
+def test_booking_works_without_a_floor_plan(ana, make_table):
+    make_table()
+    page = ana.get(booking_url()).text
+    assert 'id="local"' not in page and 'name="mesa"' in page
+
+
+def test_table_names_cannot_break_out_of_the_scene_data(ana, make_table):
+    make_table("""'"><script>x</script>""", x=1.0, y=1.0)
+    page = ana.get(booking_url()).text
+    assert "<script>x" not in page
+    assert page.count("data-tables='") == 1 and "'\"><" not in page

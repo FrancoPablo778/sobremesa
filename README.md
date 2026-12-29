@@ -1,8 +1,8 @@
 # Sobremesa
 
 Reservaciones de mesas para cafeterías, con cuentas y roles, hecho con **Flask** y **PostgreSQL**.
-La clientela elige su mesa en el plano y la cafetería ve su día en una agenda. La página de entrada
-tiene una demostración de un clic, con datos ficticios, para enseñarla a clientes.
+La clientela elige su mesa en el local en 3D y la cafetería ve su día en una agenda. La página de
+entrada tiene una demostración de un clic, con datos ficticios, para enseñarla a clientes.
 
 Para publicarla en internet sigue [`docs/publicar.md`](docs/publicar.md).
 
@@ -13,7 +13,7 @@ Para publicarla en internet sigue [`docs/publicar.md`](docs/publicar.md).
 | Crear, ver, cambiar y cancelar sus reservaciones | Sí | Sí |
 | Ver la agenda y gestionar las reservaciones de todos | No | Sí |
 | Marcar que alguien ya llegó | No | Sí |
-| Crear, editar, quitar y recuperar mesas | No | Sí |
+| Crear, editar, quitar, recuperar y acomodar mesas | No | Sí |
 | Cambiar roles y contraseñas, desactivar cuentas | No | Sí |
 
 El servidor comprueba el permiso en cada ruta. Si un cliente escribe la dirección de una
@@ -53,6 +53,9 @@ uv run pytest
 | `app/reservations.py` | Reservar, cambiar, cancelar y agenda |
 | `app/tables.py`, `app/people.py` | Mesas y cuentas |
 | `app/schedule.py` | Horario de la cafetería |
+| `app/floor.py` | Medidas del local y lugar de cada mesa |
+| `app/static/cafeteria/` | Vista 3D: modelo, escena y las dos páginas que la usan |
+| `modelo3d/modelo.py` | Genera el modelo en Blender con las piezas de Aforo |
 | `app/demo.py` | Demostración |
 | `app/models.py`, `migrations/` | Tablas y cambios al esquema |
 
@@ -83,7 +86,23 @@ instante. Por eso la regla vive en PostgreSQL, como una **restricción de exclus
 no admite dos periodos que se encimen, salvo que una esté cancelada. Una prueba manda ocho
 reservaciones simultáneas y comprueba que gana una sola.
 
+## La cafetería en 3D
+
+El modelo (`local.glb`, 1.1 MB) trae el local vacío y una mesa de cada tamaño, de 1 a 12 lugares. Dónde
+va cada una está en PostgreSQL (`x`, `y` y si está girada), así que el administrador las mueve en
+**Mesas > Acomodar en 3D** sin tocar Blender.
+
+- **La lista de mesas sigue ahí.** El formulario funciona sin JavaScript y sin 3D; la vista solo marca
+  la opción que se toca. Quien use teclado o lector de pantalla tiene lo mismo.
+- **Cambiar la hora no recarga el local.** Se pide la misma página y se cambian las partes necesarias.
+- **Solo se dibuja cuando algo cambia**, para no gastar batería.
+- **Sin nombres.** La página recibe si una mesa está ocupada, nunca por quién.
+- [Three.js](https://threejs.org) 0.180 va copiado en `app/static/vendor/` porque la política de
+  seguridad del sitio no permite código de otros dominios. Su único cambio es la ruta de los `import`.
+
 ## Límites conocidos
+
+- El local en 3D es uno solo: para otro con otra forma hay que generar otro modelo.
 
 - No se verifica el correo ni hay recuperación de contraseña; la cambia un administrador.
 - Crear cuenta avisa si un correo ya está registrado.

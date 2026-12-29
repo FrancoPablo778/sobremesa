@@ -2,7 +2,7 @@
 {% from "_macros.html" import post_button, table_top %}
 {% block title %}Mesas{% endblock %}
 {% block content %}
-<div class="heading"><h1>Mesas</h1><a class="button primary" href="{{ url_for('tables.create') }}">Nueva mesa</a></div>
+<div class="heading"><h1>Mesas</h1><div class="actions"><a class="button" href="{{ url_for('tables.layout') }}">Acomodar en 3D</a><a class="button primary" href="{{ url_for('tables.create') }}">Nueva mesa</a></div></div>
 {% for area, group in tables | selectattr('active') | groupby('area') %}
 <h2>{{ area }}</h2>
 <ul class="plan">

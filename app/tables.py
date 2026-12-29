@@ -1,10 +1,10 @@
 """Mesas de la cafetería (solo administradores)."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app import schedule
+from app import floor, schedule
 from app.extensions import db
 from app.forms import EmptyForm, TableForm
 from app.models import CafeTable, Reservation, Status
@@ -43,6 +43,17 @@ def save_or_explain(form: TableForm) -> bool:
         form.name.errors = [REPEATED]
         return False
     return True
+
+
+def for_scene(table: CafeTable) -> dict:
+    return {
+        "id": table.id,
+        "name": table.name,
+        "seats": table.seats,
+        "x": table.x,
+        "y": table.y,
+        "turned": table.turned,
+    }
 
 
 @bp.get("/")
@@ -110,3 +121,44 @@ def restore(table_id: int):
     db.session.commit()
     flash(f"Mesa recuperada: {table.name}.", "success")
     return redirect(url_for("tables.index"))
+
+
+@bp.route("/acomodo", methods=["GET", "POST"])
+@admin_required
+def layout():
+    """Dónde va cada mesa. Los campos funcionan solos; la vista 3D los llena al arrastrar."""
+    form = EmptyForm()
+    valid = form.validate_on_submit()
+    query = select(CafeTable).where(CafeTable.active).order_by(CafeTable.area, CafeTable.name)
+    tables = db.session.scalars(query.with_for_update() if valid else query).all()
+    wrong = []
+    if valid:
+        for table in tables:
+            if f"x-{table.id}" not in request.form:
+                continue  # La creó alguien más mientras esta página estaba abierta.
+            try:
+                spot = floor.parse_spot(
+                    request.form[f"x-{table.id}"],
+                    request.form.get(f"y-{table.id}", ""),
+                    f"giro-{table.id}" in request.form,
+                )
+            except ValueError:
+                wrong.append(table.name)
+                continue
+            table.x, table.y, table.turned = spot or (None, None, False)
+        if not wrong:
+            db.session.commit()
+            flash("Acomodo guardado.", "success")
+            return redirect(url_for("tables.layout"))
+        # No se guarda nada a medias, pero la página conserva los lugares que sí se entienden.
+        flash(f"Revisa las medidas de: {', '.join(wrong)}.", "error")
+    page = render_template(
+        "table_layout.html",
+        form=form,
+        tables=tables,
+        scene=[for_scene(table) | {"state": "free"} for table in tables if table.x is not None],
+        floor=floor,
+        wrong=wrong,
+    )
+    db.session.rollback()
+    return page

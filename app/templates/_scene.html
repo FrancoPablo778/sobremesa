@@ -1,0 +1,12 @@
+{# Vista 3D del local. Aparece solo si el navegador puede dibujarla; la lista de mesas basta sin ella. #}
+{% macro scene(tables, hour=12, seat_view=True) %}
+<div class="scene" id="local" data-tables='{{ tables | tojson }}' data-hour="{{ hour }}" data-model="{{ url_for('static', filename='cafeteria/local.glb') }}" hidden>
+  <div class="tags" aria-hidden="true"></div>
+  <p class="scene-wait">Preparando la cafetería…</p>
+  <div class="views" role="group" aria-label="Vista de la cafetería" hidden>
+    <button type="button" data-view="room">Local</button>
+    <button type="button" data-view="top">Desde arriba</button>
+    {% if seat_view %}<button type="button" data-view="seat">Desde tu silla</button>{% else %}<button type="button" id="girar" disabled>Girar mesa</button>{% endif %}
+  </div>
+</div>
+{% endmacro %}

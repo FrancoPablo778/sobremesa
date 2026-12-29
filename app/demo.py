@@ -22,19 +22,19 @@ DEMO_USERS = {
     Role.ADMIN: ("admin@demo.example", "Administrador de prueba"),
     Role.CUSTOMER: ("cliente@demo.example", "Cliente de prueba"),
 }
-# Mesa, zona, lugares.
+# Mesa, zona, lugares y su centro en el plano (ver `floor.py`).
 DEMO_TABLES = [
-    ("Barra 1", "Barra", 1),
-    ("Barra 2", "Barra", 1),
-    ("Barra 3", "Barra", 1),
-    ("Mesa 1", "Salón", 2),
-    ("Mesa 2", "Salón", 2),
-    ("Mesa 3", "Salón", 4),
-    ("Mesa 4", "Salón", 4),
-    ("Mesa 5", "Salón", 6),
-    ("Jardín 1", "Terraza", 2),
-    ("Jardín 2", "Terraza", 4),
-    ("Jardín 3", "Terraza", 8),
+    ("Barra 1", "Barra", 1, 0.72, 1.0),
+    ("Barra 2", "Barra", 1, 0.72, 2.5),
+    ("Barra 3", "Barra", 1, 0.72, 4.0),
+    ("Mesa 1", "Salón", 2, 2.25, 1.2),
+    ("Mesa 2", "Salón", 2, 2.25, 3.6),
+    ("Mesa 3", "Salón", 4, 5.9, 1.2),
+    ("Mesa 4", "Salón", 4, 5.9, 3.5),
+    ("Mesa 5", "Salón", 6, 6.1, 6.25),
+    ("Jardín 1", "Terraza", 2, 0.75, -1.85),
+    ("Jardín 2", "Terraza", 4, 2.2, -1.85),
+    ("Jardín 3", "Terraza", 8, 5.75, -1.85),
 ]
 # Días desde hoy, hora, mesa, personas, a nombre de, nota, de quién es.
 DEMO_RESERVATIONS = [
@@ -111,9 +111,10 @@ def refill() -> None:
 
     db.session.execute(update(CafeTable).values(active=False))
     tables = {table.name: table for table in db.session.scalars(select(CafeTable))}
-    for name, area, seats in DEMO_TABLES:
+    for name, area, seats, x, y in DEMO_TABLES:
         table = tables.setdefault(name, CafeTable(name=name))
         table.area, table.seats, table.active = area, seats, True
+        table.x, table.y, table.turned = x, y, False
         db.session.add(table)
     db.session.flush()
 

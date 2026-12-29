@@ -185,3 +185,57 @@ details form { margin-top: 0.75rem; }
   .row-actions > :first-child { margin-left: 0; }
   .day tr > :nth-child(5) { grid-column: 2; }
 }
+
+/* La cafetería en 3D */
+[hidden] { display: none !important; }
+.booking { display: grid; gap: 1.5rem 1.25rem; }
+.booking:has(.scene:not([hidden])) { grid-template-columns: minmax(0, 1fr) 19.5rem; }
+.booking:has(.scene:not([hidden])) .choices { grid-column: 1 / -1; grid-row: 2; }
+.scene { position: relative; height: clamp(25rem, 66vh, 38rem); border-radius: 24px; overflow: hidden; background: #dff1e9; isolation: isolate; margin-bottom: 0; }
+.scene canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.scene canvas.on-table { cursor: pointer; }
+.scene canvas:active { cursor: grabbing; }
+.scene-wait { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; max-width: none; font-weight: 600; }
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tags label { position: absolute; left: 0; top: 0; pointer-events: auto; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; padding: 0.1rem 0.6rem; border-radius: 99px; background: #fff; color: var(--teal); font-size: 0.875rem; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 4px #33101c40; }
+.tags label.hover, .tags label:hover { background: var(--mint); }
+.tags .chosen, .tags .chosen:hover { background: var(--wine); color: #fff; z-index: 2; }
+.tags .taken, .tags .taken:hover { background: #ece4e7; color: var(--muted); cursor: default; box-shadow: none; }
+.tags .clash, .tags .clash:hover { background: var(--red); color: #fff; }
+.tags .small { display: none; }
+.arranging .tags label { pointer-events: none; }
+.views { position: absolute; left: 50%; bottom: 0.9rem; transform: translateX(-50%); display: flex; padding: 0.25rem; border-radius: 99px; background: #fff; box-shadow: 0 2px 10px #33101c33; z-index: 3; }
+.views button { min-height: 2.75rem; padding: 0.3rem 1rem; border: 0; border-radius: 99px; background: none; color: var(--wine); font: inherit; font-size: 0.9688rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.views button:hover { background: var(--blush); }
+.views button[aria-pressed="true"] { background: var(--pink); }
+.views button:disabled { color: #8c727b; background: none; cursor: default; }
+.card { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; border-radius: 24px; background: var(--blush); }
+.card h2 { font-size: 1.75rem; margin-bottom: 0.3rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; }
+.choices .area { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.chips .seat-choice { width: 7.5rem; padding: 0.4rem 0.5rem 0.75rem; }
+.chips .table-top { max-width: 4.5rem; }
+.busy { opacity: 0.55; transition: opacity 0.15s 0.15s; }
+
+.spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0 1rem; }
+.spots fieldset { display: grid; grid-template-columns: 1fr 5rem; align-items: center; gap: 0.4rem 0.75rem; margin: 0; padding: 0.9rem 1rem; border: 0; border-radius: 20px; background: #eff8f4; }
+.spots legend { float: left; grid-column: 1 / -1; padding: 0; }
+.spots label { font-weight: 400; }
+.spots input:not([type="checkbox"]) { min-height: 2.5rem; }
+.spots .turn { display: flex; align-items: center; gap: 0.5rem; }
+.spots .turn input { width: 1.2rem; height: 1.2rem; accent-color: var(--wine); }
+.spots .button { grid-column: 1 / -1; }
+.spots .chosen { background: var(--blush); box-shadow: inset 0 0 0 3px var(--wine); }
+
+@media (max-width: 860px) {
+  .booking:has(.scene:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .booking:has(.scene:not([hidden])) .choices { grid-row: auto; }
+  .scene { height: clamp(23rem, 60vh, 32rem); }
+}
+@media (max-width: 560px) {
+  .scene { margin-inline: -1.25rem; border-radius: 0; }
+  .chips .seat-choice { width: calc((100% - 1.2rem) / 3); padding-inline: 0.25rem; }
+  .tags label { font-size: 0.8125rem; padding: 0 0.45rem; }
+  .views button { padding: 0.3rem 0.8rem; font-size: 0.9063rem; }
+}

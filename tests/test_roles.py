@@ -15,6 +15,8 @@ ADMIN_ONLY = [
     ("POST", "/mesas/1/editar"),
     ("POST", "/mesas/1/quitar"),
     ("POST", "/mesas/1/recuperar"),
+    ("GET", "/mesas/acomodo"),
+    ("POST", "/mesas/acomodo"),
     ("GET", "/personas/"),
     ("GET", "/personas/1/editar"),
     ("POST", "/personas/1/editar"),
@@ -105,3 +107,24 @@ def test_table_with_bookings_cannot_be_removed_or_shrunk(someone_elses, admin, q
     assert "reservación próxima para 2" in admin.post("/mesas/1/editar", data=data).text
     table = query(select(CafeTable))[0]
     assert (table.seats, table.active) == (4, True)
+
+
+def test_layout_saves_moves_and_removes_spots(admin, make_table, query):
+    make_table("Mesa 1", x=1.0, y=1.0)
+    make_table("Mesa 2", x=2.0, y=3.0, turned=True)
+    make_table("Mesa 3", x=5.0, y=5.0)
+    data = {"x-1": "2,5", "y-1": "-1.856", "giro-1": "on", "x-2": "", "y-2": ""}
+    assert admin.post("/mesas/acomodo", data=data).status_code == 302
+    one, two, three = query(select(CafeTable).order_by(CafeTable.id))
+    assert (one.x, one.y, one.turned) == (2.5, -1.86, True)
+    assert (two.x, two.y, two.turned) == (None, None, False)
+    assert (three.x, three.y) == (5.0, 5.0)  # No venía en el formulario: no se toca.
+
+
+@pytest.mark.parametrize("x, y", [("99", "1"), ("1", "-9"), ("nan", "1"), ("inf", "1"), ("1", "")])
+def test_layout_rejects_bad_spots_without_saving_the_rest(admin, make_table, query, x, y):
+    make_table("Mesa 1", x=1.0, y=1.0)
+    make_table("Mesa 2", x=2.0, y=3.0)
+    page = admin.post("/mesas/acomodo", data={"x-1": "4", "y-1": "4", "x-2": x, "y-2": y})
+    assert "Revisa las medidas de: Mesa 2." in page.text
+    assert [t.x for t in query(select(CafeTable).order_by(CafeTable.id))] == [1.0, 2.0]
